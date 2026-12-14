@@ -58,8 +58,40 @@ var keres = lista.FirstOrDefault(x => x.Kod == "AJ-105");
 
 if (keres != null)
 {
-    Console.WriteLine($"Keresett ajándék: {keres.Kod} {keres.AjandekNev} ({keres.SulyGramm} gramm)");
+    Console.WriteLine($"Keresett ajándék: {keres.AjandekNev} {keres.Kategoria} ({keres.Muhely} gramm)");
+}
+
+var elsoBecsomagolatlanElektronika = lista.FirstOrDefault(a => a.Kategoria == "Elektronika" && !a.Becsomagolva);
+if (elsoBecsomagolatlanElektronika != null)
+{
+    Console.WriteLine($"Első becsomagolatlan elektronikai ajándék: {elsoBecsomagolatlanElektronika.Kod} - {elsoBecsomagolatlanElektronika.AjandekNev}");
 }
 
 
+bool sulymeghaladas = lista.Any(a => a.SulyGramm > 2000);
+Console.WriteLine($"Van 2000 gramm feletti ajándék: {(sulymeghaladas ? "Igen" : "Nem")}");
 
+bool mindenlegalabb10 = lista.All(a => a.GyartasiKoltsegEur >= 10);
+Console.WriteLine($"Minden ajándék költsége legalább 10 EUR: {(mindenlegalabb10 ? "Igen" : "Nem")}");
+
+
+List<string> muhelyek = lista.Select(a => a.Muhely).ToList();
+bool szerepeljegpalota = muhelyek.Contains("Jegpalota-muhely");
+Console.WriteLine($"Szerepel a Jegpalota-muhely: {(szerepeljegpalota ? "Szerepel" : "Nem szerepel")}");
+
+
+Console.WriteLine("6. Műhelyenkénti összesítés:");
+var muhelyCsoportok = lista.GroupBy(a => a.Muhely);
+
+foreach (var csoport in muhelyCsoportok)
+{
+    Console.WriteLine($"- {csoport.Key}: {csoport.Count()} db ajándék | Összköltség: {csoport.Sum(a => a.GyartasiKoltsegEur)} EUR");
+}
+
+var szanraKeszSorok = lista
+    .Where(a => a.Becsomagolva)
+    .OrderBy(a => a.AjandekNev)
+    .Select(a => $"{a.Kod};{a.AjandekNev};{a.Kategoria};{a.SulyGramm};{a.GyartasiKoltsegEur}");
+
+File.WriteAllLines("szanra_kesz_ajandekok.txt", szanraKeszSorok);
+Console.WriteLine("A szanra_kesz_ajandekok.txt fájl sikeresen elkészült.");
